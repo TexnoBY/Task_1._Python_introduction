@@ -1,0 +1,1 @@
+"""CLI for processing students and rooms data"""
