@@ -2,14 +2,16 @@
 name = "myapp"
 version = "0.1.0"
 description = "task 1"
+package-mode = false
 
 [tool.poetry.dependencies]
 python = "^3.11"
-fastapi = "^0.104.1"
-uvicorn = "^0.24.0"
 psycopg2-binary = "^2.9.9"
-sqlalchemy = "^2.0.23"
 python-dotenv = "^1.0.0"
+pydantic = "^2.12.5"
+pydantic-settings = "^2.0.0"
+
+
 
 [build-system]
 requires = ["poetry-core"]
