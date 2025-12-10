@@ -12,4 +12,4 @@ COPY . .
 
 EXPOSE 8000
 
-CMD ["poetry", "run", "python", "main.py"]
+CMD ["tail", "-f", "/dev/null"]

@@ -64,17 +64,17 @@ def run_application(output_format: str, students_file: Optional[str], rooms_file
         logger.info("Начало загрузки данных в базу данных")
         
         try:
-            with get_db_connection() as conn:
-                with UnitOfWork(conn) as uow:
-                    logger.info(f"Загрузка {len(rooms_data)} комнат")
-                    rooms_models = [Room(**room_data) for room_data in rooms_data]
-                    uow.rooms.bulk_insert(rooms_models)
-                    logger.info(f"Успешно загружено {len(rooms_models)} комнат")
+            conn = get_db_connection()
+            with UnitOfWork(conn) as uow:
+                logger.info(f"Загрузка {len(rooms_data)} комнат")
+                rooms_models = [Room(**room_data) for room_data in rooms_data]
+                uow.rooms.bulk_insert(rooms_models)
+                logger.info(f"Успешно загружено {len(rooms_models)} комнат")
 
-                    logger.info(f"Загрузка {len(students_data)} студентов")
-                    students_models = [Student(**student_data) for student_data in students_data]
-                    uow.students.bulk_insert(students_models)
-                    logger.info(f"Успешно загружено {len(students_models)} студентов")
+                logger.info(f"Загрузка {len(students_data)} студентов")
+                students_models = [Student(**student_data) for student_data in students_data]
+                uow.students.bulk_insert(students_models)
+                logger.info(f"Успешно загружено {len(students_models)} студентов")
                     
         except Exception as db_error:
             logger.error(f"Ошибка при загрузке данных в базу данных: {db_error}")

@@ -3,12 +3,13 @@ from typing import Optional
 
 
 class Settings(BaseSettings):
-    # Database settings
-    db_name: str
-    db_user: str
-    db_password: str
-    db_host: str = "localhost"
-    db_port: int = 5432
+    POSTGRES_DB: str
+    POSTGRES_USER: str
+    POSTGRES_PASSWORD: str
+    POSTGRES_HOST: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    APP_PORT: int = 8000
+    DATABASE_URL: Optional[str] = None
 
     class Config:
         env_file = ".env"
