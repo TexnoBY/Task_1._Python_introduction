@@ -9,13 +9,13 @@ class AnalyticsRepository:
     def __init__(self, connection):
         self.conn = connection
 
-    def get_rooms_with_student_count(self) -> list[AnalyticsRoomStudentCount]:
+    async def get_rooms_with_student_count(self) -> list[AnalyticsRoomStudentCount]:
         try:
             logger.info("Выполнение запроса get_rooms_with_student_count")
 
-            with self.conn.cursor() as cursor:
-                cursor.execute("SELECT * FROM myapp.get_rooms_with_student_count()")
-                results = cursor.fetchall()
+            async with self.conn.cursor() as cursor:
+                await cursor.execute("SELECT * FROM myapp.get_rooms_with_student_count()")
+                results = await cursor.fetchall()
 
                 data = [AnalyticsRoomStudentCount(
                         room_name=row[0],
@@ -35,14 +35,14 @@ class AnalyticsRepository:
                 original_error=e
             )
 
-    def get_5_rooms_with_lowest_avg_age(self) -> list[AnalyticsRoomAvgAge]:
+    async def get_5_rooms_with_lowest_avg_age(self) -> list[AnalyticsRoomAvgAge]:
         try:
             logger.info("Выполнение запроса get_5_rooms_with_lowest_avg_age")
 
-            with self.conn.cursor() as cursor:
-                cursor.execute("SELECT * FROM myapp.get_5_rooms_with_lowest_avg_age()")
+            async with self.conn.cursor() as cursor:
+                await cursor.execute("SELECT * FROM myapp.get_5_rooms_with_lowest_avg_age()")
 
-                results = cursor.fetchall()
+                results = await cursor.fetchall()
 
                 data = [
                     AnalyticsRoomAvgAge(
@@ -65,13 +65,13 @@ class AnalyticsRepository:
             )
 
 
-    def get_5_rooms_with_max_age_diff(self) -> list[AnalyticsRoomAgeDiff]:
+    async def get_5_rooms_with_max_age_diff(self) -> list[AnalyticsRoomAgeDiff]:
         try:
             logger.info("Выполнение запроса get_5_rooms_with_max_age_diff")
             
-            with self.conn.cursor() as cursor:
-                cursor.execute("SELECT * FROM myapp.get_5_rooms_with_max_age_diff()")
-                results = cursor.fetchall()
+            async with self.conn.cursor() as cursor:
+                await cursor.execute("SELECT * FROM myapp.get_5_rooms_with_max_age_diff()")
+                results = await cursor.fetchall()
                 
                 data = [
                     AnalyticsRoomAgeDiff(
@@ -92,13 +92,13 @@ class AnalyticsRepository:
                 original_error=e
             )
 
-    def get_rooms_with_diff_sex(self) -> list[AnalyticsRoomNameWithMixedSex]:
+    async def get_rooms_with_diff_sex(self) -> list[AnalyticsRoomNameWithMixedSex]:
         try:
             logger.info("Выполнение запроса get_rooms_with_diff_sex")
             
-            with self.conn.cursor() as cursor:
-                cursor.execute("SELECT * FROM myapp.get_rooms_with_diff_sex()")
-                results = cursor.fetchall()
+            async with self.conn.cursor() as cursor:
+                await cursor.execute("SELECT * FROM myapp.get_rooms_with_diff_sex()")
+                results = await cursor.fetchall()
                 
                 data = [
                     AnalyticsRoomNameWithMixedSex(

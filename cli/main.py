@@ -1,3 +1,4 @@
+import asyncio
 import sys
 import os
 from pathlib import Path
@@ -75,9 +76,9 @@ def main():
         if params['rooms_file']:
             print(f"   Файл комнат: {params['rooms_file']}")
         print()
-        
-        run_application(**params)
-        
+
+        asyncio.run(run_application(**params))
+
         print("Приложение успешно выполнено")
         
     except Exception as e:

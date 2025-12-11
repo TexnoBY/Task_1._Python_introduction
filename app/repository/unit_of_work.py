@@ -9,13 +9,13 @@ class UnitOfWork:
         self.students = DatabaseRepository(connection, "myapp.students")
         self.analytics = AnalyticsRepository(connection)
 
-    def __enter__(self):
+    async def __aenter__(self):
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
         if exc_type:
-            self.conn.rollback()
+            await self.conn.rollback()
         else:
-            self.conn.commit()
-        self.conn.close()
+            await self.conn.commit()
+        await self.conn.close()
 

@@ -1,10 +1,9 @@
-import psycopg2
+import psycopg
 from app.config import settings
 
 
-def get_db_connection():
-    # TODO: Future improvement - add connection pooling
-    return psycopg2.connect(
+async def get_db_connection():
+    return await psycopg.AsyncConnection.connect(
         dbname=settings.POSTGRES_DB,
         user=settings.POSTGRES_USER,
         password=settings.POSTGRES_PASSWORD,

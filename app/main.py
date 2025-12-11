@@ -55,7 +55,7 @@ def load_json_data(file_path: str):
         return json.load(f)
 
 
-def run_application(output_format: str, students_file: Optional[str], rooms_file: Optional[str]):
+async def run_application(output_format: str, students_file: Optional[str], rooms_file: Optional[str]):
     try:
         data_dir = Path("data")
         students_data = load_json_data(str(data_dir / "students.json"))
@@ -64,16 +64,16 @@ def run_application(output_format: str, students_file: Optional[str], rooms_file
         logger.info("Начало загрузки данных в базу данных")
         
         try:
-            conn = get_db_connection()
-            with UnitOfWork(conn) as uow:
+            conn = await get_db_connection()
+            async with UnitOfWork(conn) as uow:
                 logger.info(f"Загрузка {len(rooms_data)} комнат")
                 rooms_models = [Room(**room_data) for room_data in rooms_data]
-                uow.rooms.bulk_insert(rooms_models)
+                await uow.rooms.bulk_insert(rooms_models)
                 logger.info(f"Успешно загружено {len(rooms_models)} комнат")
 
                 logger.info(f"Загрузка {len(students_data)} студентов")
                 students_models = [Student(**student_data) for student_data in students_data]
-                uow.students.bulk_insert(students_models)
+                await uow.students.bulk_insert(students_models)
                 logger.info(f"Успешно загружено {len(students_models)} студентов")
                     
         except Exception as db_error:
@@ -83,14 +83,15 @@ def run_application(output_format: str, students_file: Optional[str], rooms_file
 
         logger.info("Выполнение аналитических запросов...")
 
+        #TODO Future improvement - add gather
         try:
-            conn = get_db_connection()
+            conn = await get_db_connection()
             from app.repository.analytics_context import AnalyticsContext
-            with AnalyticsContext(conn) as analytics:
+            async with AnalyticsContext(conn) as analytics:
                 
                 # Запрос 1: Комнаты с количеством студентов
                 try:
-                    rooms_with_students = analytics.get_rooms_with_student_count()
+                    rooms_with_students = await analytics.get_rooms_with_student_count()
                     file_path = f"output/rooms_with_student_count.{output_format}"
                     save_to_file([room.model_dump() for room in rooms_with_students], file_path, output_format)
                     logger.info(f"Сохранено {len(rooms_with_students)} записей в {file_path}")
@@ -99,7 +100,7 @@ def run_application(output_format: str, students_file: Optional[str], rooms_file
                 
                 # Запрос 2: 5 комнат с минимальным средним возрастом
                 try:
-                    rooms_with_lowest_age = analytics.get_5_rooms_with_lowest_avg_age()
+                    rooms_with_lowest_age = await analytics.get_5_rooms_with_lowest_avg_age()
                     file_path = f"output/rooms_with_lowest_avg_age.{output_format}"
                     save_to_file([room.model_dump() for room in rooms_with_lowest_age], file_path, output_format)
                     logger.info(f"Сохранено {len(rooms_with_lowest_age)} записей в {file_path}")
@@ -108,7 +109,7 @@ def run_application(output_format: str, students_file: Optional[str], rooms_file
                 
                 # Запрос 3: 5 комнат с максимальной разницей возраста
                 try:
-                    rooms_with_max_age_diff = analytics.get_5_rooms_with_max_age_diff()
+                    rooms_with_max_age_diff = await analytics.get_5_rooms_with_max_age_diff()
                     file_path = f"output/rooms_with_max_age_diff.{output_format}"
                     save_to_file([room.model_dump() for room in rooms_with_max_age_diff], file_path, output_format)
                     logger.info(f"Сохранено {len(rooms_with_max_age_diff)} записей в {file_path}")
@@ -117,7 +118,7 @@ def run_application(output_format: str, students_file: Optional[str], rooms_file
                 
                 # Запрос 4: Комнаты со студентами разного пола
                 try:
-                    rooms_with_mixed_sex = analytics.get_rooms_with_diff_sex()
+                    rooms_with_mixed_sex = await analytics.get_rooms_with_diff_sex()
                     file_path = f"output/rooms_with_mixed_sex.{output_format}"
                     save_to_file([room.model_dump() for room in rooms_with_mixed_sex], file_path, output_format)
                     logger.info(f"Сохранено {len(rooms_with_mixed_sex)} записей в {file_path}")

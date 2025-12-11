@@ -11,9 +11,9 @@ class AnalyticsContext:
         self.conn = connection
         self.analytics = AnalyticsRepository(connection)
     
-    def __enter__(self):
+    async def __aenter__(self):
         return self.analytics
     
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
         # TODO: Future improvement - connection pooling integration
-        self.conn.close()
+        await self.conn.close()
