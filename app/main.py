@@ -81,30 +81,52 @@ def run_application(output_format: str, students_file: Optional[str], rooms_file
             raise
 
 
-        # TODO: Выполнение запросов
-        logger.info("Выполнение запросов...")
-        
-        # Временные результаты для демонстрации
-        students_result = {
-            "total_students": len(students_data),
-            "average_age": 20.5,
-            "gender_distribution": {"M": 60, "F": 40}
-        }
-        
-        rooms_result = {
-            "total_rooms": len(rooms_data),
-            "average_students_per_room": len(students_data) / len(rooms_data),
-            "rooms_with_students": len(set(s["room"] for s in students_data))
-        }
-        
-        # Сохранение результатов
-        if students_file:
-            logger.info(f"Сохранение результатов по студентам в {students_file}")
-            save_to_file(students_result, students_file, output_format)
-            
-        if rooms_file:
-            logger.info(f"Сохранение результатов по комнатам в {rooms_file}")
-            save_to_file(rooms_result, rooms_file, output_format)
+        logger.info("Выполнение аналитических запросов...")
+
+        try:
+            conn = get_db_connection()
+            from app.repository.analytics_context import AnalyticsContext
+            with AnalyticsContext(conn) as analytics:
+                
+                # Запрос 1: Комнаты с количеством студентов
+                try:
+                    rooms_with_students = analytics.get_rooms_with_student_count()
+                    file_path = f"output/rooms_with_student_count.{output_format}"
+                    save_to_file([room.model_dump() for room in rooms_with_students], file_path, output_format)
+                    logger.info(f"Сохранено {len(rooms_with_students)} записей в {file_path}")
+                except Exception as e:
+                    logger.error(f"Ошибка в запросе rooms_with_student_count: {e}")
+                
+                # Запрос 2: 5 комнат с минимальным средним возрастом
+                try:
+                    rooms_with_lowest_age = analytics.get_5_rooms_with_lowest_avg_age()
+                    file_path = f"output/rooms_with_lowest_avg_age.{output_format}"
+                    save_to_file([room.model_dump() for room in rooms_with_lowest_age], file_path, output_format)
+                    logger.info(f"Сохранено {len(rooms_with_lowest_age)} записей в {file_path}")
+                except Exception as e:
+                    logger.error(f"Ошибка в запросе rooms_with_lowest_avg_age: {e}")
+                
+                # Запрос 3: 5 комнат с максимальной разницей возраста
+                try:
+                    rooms_with_max_age_diff = analytics.get_5_rooms_with_max_age_diff()
+                    file_path = f"output/rooms_with_max_age_diff.{output_format}"
+                    save_to_file([room.model_dump() for room in rooms_with_max_age_diff], file_path, output_format)
+                    logger.info(f"Сохранено {len(rooms_with_max_age_diff)} записей в {file_path}")
+                except Exception as e:
+                    logger.error(f"Ошибка в запросе rooms_with_max_age_diff: {e}")
+                
+                # Запрос 4: Комнаты со студентами разного пола
+                try:
+                    rooms_with_mixed_sex = analytics.get_rooms_with_diff_sex()
+                    file_path = f"output/rooms_with_mixed_sex.{output_format}"
+                    save_to_file([room.model_dump() for room in rooms_with_mixed_sex], file_path, output_format)
+                    logger.info(f"Сохранено {len(rooms_with_mixed_sex)} записей в {file_path}")
+                except Exception as e:
+                    logger.error(f"Ошибка в запросе rooms_with_mixed_sex: {e}")
+                    
+        except Exception as conn_error:
+            logger.error(f"Ошибка подключения к БД для аналитики: {conn_error}")
+            raise
         
         logger.info("Приложение успешно завершено")
         

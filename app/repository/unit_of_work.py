@@ -1,4 +1,5 @@
 from app.repository.DatavaseRepository import DatabaseRepository
+from app.repository.analytics_repository import AnalyticsRepository
 
 
 class UnitOfWork:
@@ -6,6 +7,7 @@ class UnitOfWork:
         self.conn = connection
         self.rooms = DatabaseRepository(connection, "myapp.rooms")
         self.students = DatabaseRepository(connection, "myapp.students")
+        self.analytics = AnalyticsRepository(connection)
 
     def __enter__(self):
         return self
