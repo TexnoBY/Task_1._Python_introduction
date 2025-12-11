@@ -35,6 +35,6 @@ class DatabaseRepository(Generic[T]):
         columns = ', '.join(model.model_fields.keys())
         placeholders = ', '.join(['%s'] * len(model.model_fields))
 
-        sql = f"INSERT INTO {self.table_name} ({columns}) VALUES ({placeholders})"
+        sql = f"INSERT INTO {self.table_name} ({columns}) VALUES ({placeholders}) ON CONFLICT (id) DO NOTHING"
 
         return sql
