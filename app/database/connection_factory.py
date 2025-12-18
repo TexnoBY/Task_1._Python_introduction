@@ -4,11 +4,13 @@ from app.config import settings
 from app.database.connection import DatabaseConnection
 from app.interfaces.database_connection import IDatabaseConnection
 from app.interfaces.database_connection_factory import IDatabaseConnectionFactory
+from app.interfaces.transaction_factory import ITransactionFactory
 
 
 class DatabaseConnectionFactory(IDatabaseConnectionFactory):
-    def __init__(self):
+    def __init__(self, transaction_factory: ITransactionFactory):
         self._connection_string = self._build_connection_string()
+        self._transaction_factory = transaction_factory
 
     def _build_connection_string(self) -> str:
         return (
@@ -20,9 +22,10 @@ class DatabaseConnectionFactory(IDatabaseConnectionFactory):
         )
     async def create_connection(self) -> IDatabaseConnection:
         raw_conn = await psycopg.AsyncConnection.connect(self._connection_string)
-        return DatabaseConnection(raw_conn)
+        return DatabaseConnection(raw_conn, self._transaction_factory)
 
     async def create_readonly_connection(self) -> IDatabaseConnection:
-        raw_conn = await psycopg.AsyncConnection.connect(self._connection_string, readonly=True)
-        return DatabaseConnection(raw_conn)
+        conn = await psycopg.AsyncConnection.connect(self._connection_string)
+        await conn.set_read_only(True)
+        return DatabaseConnection(conn, self._transaction_factory)
 

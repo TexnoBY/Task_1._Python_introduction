@@ -3,22 +3,23 @@ from psycopg import AsyncCursor
 
 from app.interfaces.database_connection import IDatabaseConnection
 from app.interfaces.transaction import ITransaction
+from app.interfaces.transaction_factory import ITransactionFactory
 
 
 class DatabaseConnection(IDatabaseConnection):
-    def __init__(self, raw_connection: psycopg.AsyncConnection):
-        self._connection = raw_connection
+    def __init__(self, raw_connection: psycopg.AsyncConnection, transaction_factory: ITransactionFactory):
+        self.connection = raw_connection
+        self._transaction_factory = transaction_factory
 
     async def cursor(self) -> AsyncCursor:
-        return self._connection.cursor()
+        return self.connection.cursor()
 
     async def close(self) -> None:
-        if self._connection:
-            await self._connection.close()
+        if self.connection:
+            await self.connection.close()
 
     async def begin_transaction(self) -> ITransaction:
-        from app.database.database_transaction import DatabaseTransaction
-        return DatabaseTransaction(self._connection)
+        return self._transaction_factory.create_transaction(self.connection)
 
     async def __aenter__(self) -> IDatabaseConnection:
         return self
