@@ -1,14 +1,11 @@
-import asyncio
-import pytest
-import psycopg
-from typing import AsyncGenerator
 from pathlib import Path
+
+import pytest
 
 from app.config import Settings
 from app.database.connection_factory import DatabaseConnectionFactory
-from app.database.connection import DatabaseConnection
+from app.database.interfaces.database_connection import IDatabaseConnection
 from app.database.transaction_factory import DatabaseTransactionFactory
-from app.interfaces.database_connection import IDatabaseConnection
 
 
 class TestConnectionManager:
@@ -23,13 +20,6 @@ class TestConnectionManager:
     async def __aexit__(self, exc_type, exc_val, exc_tb):
         if self._connection:
             await self._connection.close()
-
-
-@pytest.fixture(scope="session")
-def event_loop():
-    loop = asyncio.get_event_loop_policy().new_event_loop()
-    yield loop
-    loop.close()
 
 
 @pytest.fixture
