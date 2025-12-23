@@ -1,8 +1,4 @@
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from app.interfaces.database_connection import IDatabaseConnection
 
 
 class ITransaction(ABC):

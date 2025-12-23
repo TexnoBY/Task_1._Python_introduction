@@ -2,9 +2,9 @@ import psycopg
 
 from app.config import settings
 from app.database.connection import DatabaseConnection
-from app.interfaces.database_connection import IDatabaseConnection
-from app.interfaces.database_connection_factory import IDatabaseConnectionFactory
-from app.interfaces.transaction_factory import ITransactionFactory
+from app.database.interfaces.database_connection import IDatabaseConnection
+from app.database.interfaces.database_connection_factory import IDatabaseConnectionFactory
+from app.database.interfaces.transaction_factory import ITransactionFactory
 
 
 class DatabaseConnectionFactory(IDatabaseConnectionFactory):

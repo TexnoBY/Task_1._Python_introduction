@@ -1,9 +1,9 @@
 import psycopg
 from psycopg import AsyncCursor
 
-from app.interfaces.database_connection import IDatabaseConnection
-from app.interfaces.transaction import ITransaction
-from app.interfaces.transaction_factory import ITransactionFactory
+from app.database.interfaces.database_connection import IDatabaseConnection
+from app.database.interfaces.transaction import ITransaction
+from app.database.interfaces.transaction_factory import ITransactionFactory
 
 
 class DatabaseConnection(IDatabaseConnection):

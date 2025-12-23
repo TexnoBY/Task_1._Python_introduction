@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 from psycopg import AsyncCursor
 
-from app.interfaces.transaction import ITransaction
+from app.database.interfaces.transaction import ITransaction
 
 
 class IDatabaseConnection(ABC):

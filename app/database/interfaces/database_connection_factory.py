@@ -1,6 +1,6 @@
 from abc import abstractmethod, ABC
 
-from app.interfaces.database_connection import IDatabaseConnection
+from app.database.interfaces.database_connection import IDatabaseConnection
 
 
 class IDatabaseConnectionFactory(ABC):

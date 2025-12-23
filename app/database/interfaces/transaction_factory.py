@@ -1,6 +1,9 @@
-import psycopg
 from abc import ABC, abstractmethod
-from app.interfaces.transaction import ITransaction
+
+import psycopg
+
+from app.database.interfaces.transaction import ITransaction
+
 
 class ITransactionFactory(ABC):
     @abstractmethod

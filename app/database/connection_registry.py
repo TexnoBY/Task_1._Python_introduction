@@ -1,5 +1,7 @@
-from typing import Dict, Type, Callable, Any
-from app.interfaces.database_connection import IDatabaseConnection
+from typing import Dict, Type, Callable
+
+from app.database.interfaces.database_connection import IDatabaseConnection
+
 
 class ConnectionRegistry:
 

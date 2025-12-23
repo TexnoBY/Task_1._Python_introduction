@@ -1,6 +1,6 @@
 import psycopg
 
-from app.interfaces.transaction import ITransaction
+from app.database.interfaces.transaction import ITransaction
 
 
 class DatabaseTransaction(ITransaction):
