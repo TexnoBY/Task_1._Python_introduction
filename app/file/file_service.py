@@ -1,12 +1,11 @@
 from typing import List, Dict, Any, TypeVar, Type
 from pydantic import BaseModel, ValidationError
 
-from app.file.interfaces.file_service import IFileService
 from app.file.factories.interfaces import IReaderFactory, IWriterFactory
 
 T = TypeVar('T', bound=BaseModel)
 
-class FileService(IFileService):
+class FileService:
     def __init__(self, reader_factory: IReaderFactory, writer_factory: IWriterFactory):
         self.reader_factory = reader_factory
         self.writer_factory = writer_factory
