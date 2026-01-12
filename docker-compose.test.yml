@@ -1,0 +1,40 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Docker/Dockerfile
+    depends_on:
+      test-db:
+        condition: service_healthy
+    environment:
+      POSTGRES_DB: test_myapp
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
+      POSTGRES_HOST: test-db
+      POSTGRES_PORT: 5432
+    volumes:
+      - .:/app
+    networks:
+      - test-network
+    command: tail -f /dev/null  # Keep container running
+
+  test-db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: test_myapp
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
+    tmpfs:
+      - /var/lib/postgresql/data
+    networks:
+      - test-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test_user -d test_myapp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  test-network:
+    driver: bridge
